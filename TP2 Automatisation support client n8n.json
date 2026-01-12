@@ -1,0 +1,1556 @@
+{
+  "name": "LLM enrich array",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8d901c2e-14aa-45d1-b137-2930ba7202b5",
+              "name": "id_to_set",
+              "value": "={{ $json.url.length }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4432,
+        1792
+      ],
+      "id": "e100eef7-6c44-4514-96aa-62cc91bdf9b8",
+      "name": "id to set"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "2c6c3451-bc64-80b7-b88b-db3c6647e5bf",
+          "mode": "list",
+          "cachedResultName": "Contacts clients",
+          "cachedResultUrl": "https://www.notion.so/2c6c3451bc6480b7b88bdb3c6647e5bf"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        4048,
+        1792
+      ],
+      "id": "ee516209-a64d-4510-b4b3-ea4bdd82f827",
+      "name": "Get client contacts",
+      "alwaysOutputData": true,
+      "credentials": {
+        "notionApi": {
+          "id": "J6IokDTjMhC3JFhT",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "url"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        4208,
+        1792
+      ],
+      "id": "5364e3a6-cb1f-4e93-ae48-8ccffb7d02d7",
+      "name": "Aggregate3"
+    },
+    {
+      "parameters": {
+        "content": "## Génération du tag",
+        "height": 560,
+        "width": 2128
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        1680
+      ],
+      "id": "2fdf2f60-16ba-4750-9415-8e54e53b34fc",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "collection": "=clients",
+        "options": {},
+        "query": "={\"email\":\"{{ $json['email'] }}\"}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        -1632,
+        2144
+      ],
+      "id": "62ed290e-1f0b-4fa4-84f0-88929e2024a9",
+      "name": "Récupérer Client",
+      "alwaysOutputData": false,
+      "credentials": {
+        "mongoDb": {
+          "id": "bj2dguX94MRPpKK9",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "databaseId": {
+          "__rl": true,
+          "value": "2c6c3451-bc64-8054-9d9a-ceb8210f3352",
+          "mode": "list",
+          "cachedResultName": "Formulaire",
+          "cachedResultUrl": "https://www.notion.so/2c6c3451bc6480549d9aceb8210f3352"
+        }
+      },
+      "type": "n8n-nodes-base.notionTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1840,
+        2144
+      ],
+      "id": "2ec073bb-ce95-4132-badf-0580a690e6f1",
+      "name": "Réception formulaire",
+      "credentials": {
+        "notionApi": {
+          "id": "J6IokDTjMhC3JFhT",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "985427ad-ea69-408b-946a-fdfa4e028da8",
+              "leftValue": "={{ $json.ref }}",
+              "rightValue": "={{ $('Réception formulaire').item.json['Id_commande (facultatif)'] }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -528,
+        1920
+      ],
+      "id": "6576688f-49ab-4bbe-8042-4cbe180378b7",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "commandes",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        1920
+      ],
+      "id": "2fd4eeb8-de08-4423-885a-286595b03212",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "model": "gemma3:4b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmOllama",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        2096
+      ],
+      "id": "1e0d23ff-d1de-4928-b924-c54994f5d69c",
+      "name": "Ollama Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "9nrDynu9eZOqTsNn",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "errorMessage": "=L'email \"{{ $('Réception formulaire').item.json.email }}\" n'est pas enregistré dans la base."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        -1184,
+        2240
+      ],
+      "id": "2d9faa55-b8be-4d3a-a5c1-fe6d0338ba7a",
+      "name": "Pas d'utilisateur"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a tag to categorize the topic of the following message. Output only the tag, no explanations, no alternatives, no formatting.\nIf the topic doesn't exist in the list, create a new one.\nWrite the tag in french only and in lowercase.\nExisting tags: [{{ $json.categories.join(', ') }}]\n\nMessage: {{ $('Réception formulaire').item.json.Message }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        480,
+        1904
+      ],
+      "id": "538b9e4a-50b2-4a46-bb60-101499ff4d4e",
+      "name": "Tag"
+    },
+    {
+      "parameters": {
+        "content": "## Extraction des données",
+        "height": 432,
+        "width": 656
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1904,
+        1952
+      ],
+      "id": "32141ee7-5979-4068-8f01-15d7bb257f19",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "## Vérifications",
+        "height": 432,
+        "width": 416
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1232,
+        1952
+      ],
+      "id": "bbf6675e-895a-48ed-b714-b368772737b4",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "add-tag",
+              "name": "variables",
+              "value": "={{$('Aggregate4').item.json.categories[0].concat($json.text) }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Add Tag to Array2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        768,
+        1904
+      ],
+      "id": "a7e02754-44d2-4adf-b53e-a0608e90c430"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "unique-tags",
+              "name": "variables",
+              "value": "={{ [...new Set($json.variables)] }}",
+              "type": "array"
+            },
+            {
+              "id": "abc18fed-6464-48d9-a0ed-dd68ae2dc474",
+              "name": "tag",
+              "value": "={{ $('Tag').item.json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Remove Duplicates",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        928,
+        1904
+      ],
+      "id": "d56c28ff-ae24-435a-bbb1-ebf8e6dac397"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        176,
+        1904
+      ],
+      "id": "9764177d-1744-4c6f-94e3-3a9820393a64",
+      "name": "Merge2"
+    },
+    {
+      "parameters": {
+        "content": "## La commande l'existe pas",
+        "height": 240,
+        "width": 416
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        2144
+      ],
+      "id": "8d2f3d73-1554-4fe4-9ec2-16add3315a7c",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "categories"
+            }
+          ]
+        },
+        "options": {
+          "mergeLists": false
+        }
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        336,
+        1904
+      ],
+      "id": "0a41a673-77f1-4bb2-ac22-b4f1f59acf38",
+      "name": "Aggregate4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "731c7b5d-b8dc-4812-9985-8752ea729e81",
+              "leftValue": "={{ $('Réception formulaire').item.json['Id_commande (facultatif)'] }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -976,
+        1984
+      ],
+      "id": "d0fa94c2-18dd-4b67-b7d7-d095e2138c43",
+      "name": "Si la commande est renseignée dans le formulaire"
+    },
+    {
+      "parameters": {
+        "content": "## Récupérer la bonne commande",
+        "height": 272,
+        "width": 416
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        1856
+      ],
+      "id": "a59439c0-a47a-4475-a222-8e9a2b89ad5f",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "2c6c3451-bc64-80ce-86c9-e6e46aa18328",
+          "mode": "list",
+          "cachedResultName": "Réponses Support",
+          "cachedResultUrl": "https://www.notion.so/2c6c3451bc6480ce86c9e6e46aa18328"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -288,
+        1760
+      ],
+      "id": "f0142375-aac9-4703-abb4-9d368685db4b",
+      "name": "Get many database pages2",
+      "credentials": {
+        "notionApi": {
+          "id": "J6IokDTjMhC3JFhT",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "property_cat_gorie",
+              "renameField": true,
+              "outputFieldName": "categories"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        1760
+      ],
+      "id": "c85dc05c-029c-4d46-9b78-04c6b326090a",
+      "name": "Aggregate5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5422fc64-72ab-4c32-9ab4-f369e3ed2c84",
+              "leftValue": "={{ $json.variables }}",
+              "rightValue": "={{ $('Aggregate4').item.json.categories[0].length }}",
+              "operator": {
+                "type": "array",
+                "operation": "lengthEquals",
+                "rightType": "number"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        1904
+      ],
+      "id": "88a0c303-1b33-432f-a7fa-ca91731b6ed4",
+      "name": "Si le tag existait1"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "2c6c3451-bc64-80ce-86c9-e6e46aa18328",
+          "mode": "list",
+          "cachedResultName": "Réponses Support",
+          "cachedResultUrl": "https://www.notion.so/2c6c3451bc6480ce86c9e6e46aa18328"
+        },
+        "title": "id",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "id|title",
+              "title": "={{ $('Remove Duplicates').item.json.variables.length }}"
+            },
+            {
+              "key": "catégorie|rich_text",
+              "textContent": "={{ $json.result }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2ca5bc15-4316-4248-a5a3-c89f6605749a",
+      "name": "Créer ligne Notion Support2",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        2000
+      ],
+      "credentials": {
+        "notionApi": {
+          "id": "J6IokDTjMhC3JFhT",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c8cdc223-fa87-4b56-9c21-ecf79583651d",
+              "name": "=result{{ $json.variables.filter(tag => !$('Aggregate4').item.json.categories[0].includes(tag)) }}",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1328,
+        2000
+      ],
+      "id": "45c2d1fd-f28d-4b2f-ac54-cbe2d07a692b",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1824,
+        1872
+      ],
+      "id": "44ed733c-2e67-4998-890c-b0b11ecc18d4",
+      "name": "Merge3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write an answer in french using this template : {{ $json.reponse_generique }}\npersonalize the resonse using the folowing data about tht client : \nname={{ $('Récupérer Client').item.json.nom }}\nfirstname={{ $('Récupérer Client').item.json.prenom }}\ncommande reference: {{ $('Split Out').item.json.ref }}, montant:{{ $('Split Out').item.json.montant }}, date:{{ $('Split Out').item.json.date }}, nombre article:{{ $('Split Out').item.json.nb_articles }}\n\nyour answer will be in french.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        3648,
+        1792
+      ],
+      "id": "a434837a-0b9b-46cb-b065-bf9824abfa59",
+      "name": "LLM Generation réponse2"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "2c6c3451-bc64-80ce-86c9-e6e46aa18328",
+          "mode": "list",
+          "cachedResultName": "Réponses Support",
+          "cachedResultUrl": "https://www.notion.so/2c6c3451bc6480ce86c9e6e46aa18328"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        2080,
+        1840
+      ],
+      "id": "d2f46a12-8895-4f38-935e-fba6cdcb96f4",
+      "name": "Get many database pages3",
+      "credentials": {
+        "notionApi": {
+          "id": "J6IokDTjMhC3JFhT",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "property_cat_gorie"
+            },
+            {
+              "fieldToAggregate": "property_r_ponse_g_n_rique"
+            },
+            {
+              "fieldToAggregate": "property_id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2304,
+        1840
+      ],
+      "id": "2f0a5a1a-9581-435a-8a84-53bd33a989c7",
+      "name": "Aggregate6"
+    },
+    {
+      "parameters": {
+        "jsCode": "const categories = $input.first().json.property_cat_gorie;\nconst reponses = $input.first().json.property_r_ponse_g_n_rique;\nconst ids = $input.first().json.property_id;\n\n// Créer un tableau d'objets\nconst resultats = ids.map((id, index) => ({\n  id: id,\n  categorie: categories[index],\n  reponse_generique: reponses[index]\n}));\n\n// Retourner les objets\nreturn resultats.map(item => ({ json: item }));"
+      },
+      "id": "8856dc3f-6cdd-4c42-9ad3-5c14c0db9c3d",
+      "name": "Transformer en objets1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2480,
+        1840
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d78d174f-40e2-4f0c-9fec-919e22997b75",
+              "leftValue": "={{ $json.categorie }}",
+              "rightValue": "={{ $('Merge3').item.json.tag }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2688,
+        1840
+      ],
+      "id": "ae31cd50-c2d2-4c10-96e8-4167795cafaa",
+      "name": "Recup du template1"
+    },
+    {
+      "parameters": {
+        "content": "## Récupération du template dans notion",
+        "height": 560,
+        "width": 1120
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1808,
+        1680
+      ],
+      "id": "11ad51c5-13fa-4b2e-b289-5e8c7bd5869c",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "content": "## set de l'id de la nouvelle ligne : client existe + commande existe",
+        "height": 240,
+        "width": 912,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3936,
+        1728
+      ],
+      "id": "d14ae7c0-e260-4b2d-bd82-bb2357757c92",
+      "name": "Sticky Note14"
+    },
+    {
+      "parameters": {
+        "content": "## Génération réponse personnalisée et enregistrement dans la base",
+        "height": 656,
+        "width": 1696
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3456,
+        1680
+      ],
+      "id": "30624ecc-e059-4f0c-bfc7-2fd85aef0c1e",
+      "name": "Sticky Note15"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "731c7b5d-b8dc-4812-9985-8752ea729e81",
+              "leftValue": "={{ $json.commandes.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1184,
+        2080
+      ],
+      "id": "ddccb96d-65c4-4c21-839b-d5b21e9a3d02",
+      "name": "Si le client pas de commandes dans la bdd1"
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Impossible de retrouver la commande ! {{\"\\n\"}}Elle n'est pas renseignée dans le formulaire."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        2208
+      ],
+      "id": "c82a24e8-eb92-4a9a-bcee-80b76e6999a3",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3482f7d4-11e2-4a92-afd3-479ee4beb8ef",
+              "leftValue": "={{$json}}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1424,
+        2144
+      ],
+      "id": "9bd5ffc7-c0ea-488c-9217-65efa8f3d674",
+      "name": "Si le client existe1"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"tag\": \"commande inexistante\",\n  \"part_of_prompt\":\"\"\n  \n}\n",
+        "options": {}
+      },
+      "name": "Add Tag to Array3",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -736,
+        2240
+      ],
+      "id": "cc972b4d-96cf-47f9-85d3-53f9b0164277"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write an answer in french using this template : {{ $json.reponse_generique }}\npersonalize the resonse using the folowing data about tht client : \nname={{ $('Récupérer Client').item.json.nom }}\nfirstname={{ $('Récupérer Client').item.json.prenom }}\nid commande= {{ $('Réception formulaire').item.json['Id_commande (facultatif)'] }}\nemail={{ $('Réception formulaire').item.json.email }}\n\nyour answer will be in french.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        3648,
+        2048
+      ],
+      "id": "3b06ca7f-a834-447b-a5b8-54ff03a46205",
+      "name": "LLM Generation réponse3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8d901c2e-14aa-45d1-b137-2930ba7202b5",
+              "name": "id_to_set",
+              "value": "={{ $json.url.length }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4432,
+        2048
+      ],
+      "id": "8abb7824-c29b-4253-b565-bcbfe1784bf3",
+      "name": "id to set2"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "2c6c3451-bc64-80b7-b88b-db3c6647e5bf",
+          "mode": "list",
+          "cachedResultName": "Contacts clients",
+          "cachedResultUrl": "https://www.notion.so/2c6c3451bc6480b7b88bdb3c6647e5bf"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        4032,
+        2048
+      ],
+      "id": "1b5b07c9-3a58-4e42-a85c-285eda10c8f9",
+      "name": "Get client contacts2",
+      "alwaysOutputData": true,
+      "credentials": {
+        "notionApi": {
+          "id": "J6IokDTjMhC3JFhT",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "2c6c3451-bc64-80b7-b88b-db3c6647e5bf",
+          "mode": "list",
+          "cachedResultName": "Contacts clients",
+          "cachedResultUrl": "https://www.notion.so/2c6c3451bc6480b7b88bdb3c6647e5bf"
+        },
+        "title": "id",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "id|title",
+              "title": "={{ $json.id_to_set }}"
+            },
+            {
+              "key": "email_client|email",
+              "emailValue": "={{ $('Récupérer Client').item.json.email }}"
+            },
+            {
+              "key": "nom_prenom|rich_text",
+              "textContent": "={{ $('Récupérer Client').item.json.nom }} {{ $('Récupérer Client').item.json.prenom }}"
+            },
+            {
+              "key": "id_commande|rich_text",
+              "textContent": "=No ref"
+            },
+            {
+              "key": "Informations de commande|rich_text",
+              "textContent": "=Pas de commande"
+            },
+            {
+              "key": "message_initial|rich_text",
+              "textContent": "={{ $('Réception formulaire').item.json.Message }}"
+            },
+            {
+              "key": "catégorie|rich_text",
+              "textContent": "={{ $('Add Tag to Array3').item.json.tag }}"
+            },
+            {
+              "key": "réponse_personnalisée|rich_text",
+              "textContent": "={{ $('LLM Generation réponse3').item.json.text }}"
+            },
+            {
+              "key": "statut|rich_text",
+              "textContent": "En cour"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "52f5f57e-35d3-4425-adfa-e138a7a92252",
+      "name": "Créer ligne Notion Support4",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2,
+      "position": [
+        4944,
+        2048
+      ],
+      "credentials": {
+        "notionApi": {
+          "id": "J6IokDTjMhC3JFhT",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "url"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        4208,
+        2048
+      ],
+      "id": "3750f246-513a-40c3-8da5-ad92edc99a8f",
+      "name": "Aggregate8"
+    },
+    {
+      "parameters": {
+        "content": "## set de l'id de la nouvelle ligne : client existe + commande n'existe pas",
+        "height": 240,
+        "width": 912,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3936,
+        1984
+      ],
+      "id": "125502a9-7422-4611-bed6-71b193a81066",
+      "name": "Sticky Note16"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "2c6c3451-bc64-80b7-b88b-db3c6647e5bf",
+          "mode": "list",
+          "cachedResultName": "Contacts clients",
+          "cachedResultUrl": "https://www.notion.so/2c6c3451bc6480b7b88bdb3c6647e5bf"
+        },
+        "title": "id",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "id|title",
+              "title": "={{ $json.id_to_set }}"
+            },
+            {
+              "key": "email_client|email",
+              "emailValue": "={{ $('Récupérer Client').item.json.email }}"
+            },
+            {
+              "key": "nom_prenom|rich_text",
+              "textContent": "={{ $('Récupérer Client').item.json.nom }} {{ $('Récupérer Client').item.json.prenom }}"
+            },
+            {
+              "key": "id_commande|rich_text",
+              "textContent": "={{ $('Filter').item.json.ref }}"
+            },
+            {
+              "key": "Informations de commande|rich_text",
+              "textContent": "=montant: {{ $('Filter').item.json.montant }}, \ndate: {{ $('Filter').item.json.date }}, \nnb_articles: {{ $('Filter').item.json.nb_articles }}"
+            },
+            {
+              "key": "message_initial|rich_text",
+              "textContent": "={{ $('Réception formulaire').item.json.Message }}"
+            },
+            {
+              "key": "catégorie|rich_text",
+              "textContent": "={{ $('Tag').item.json.text }}"
+            },
+            {
+              "key": "réponse_personnalisée|rich_text",
+              "textContent": "={{ $('LLM Generation réponse2').item.json.text }}"
+            },
+            {
+              "key": "statut|rich_text",
+              "textContent": "En cour"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4c59520e-e5e8-4800-b5c6-50ae699a8fe0",
+      "name": "Créer ligne Notion Support3",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2,
+      "position": [
+        4944,
+        1792
+      ],
+      "credentials": {
+        "notionApi": {
+          "id": "J6IokDTjMhC3JFhT",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "731c7b5d-b8dc-4812-9985-8752ea729e81",
+              "leftValue": "={{ $('Réception formulaire').item.json['Id_commande (facultatif)'] }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3136,
+        2032
+      ],
+      "id": "bbe502ee-472e-4ea8-aee8-44aef2be259e",
+      "name": "Si la commande est renseignée dans le formulaire1"
+    },
+    {
+      "parameters": {
+        "content": "## Conditions logiques",
+        "height": 656,
+        "width": 432
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2976,
+        1680
+      ],
+      "id": "cf6fe0a9-d3cd-45a1-8e77-8dc143b3a974",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get client contacts": {
+      "main": [
+        [
+          {
+            "node": "Aggregate3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "id to set": {
+      "main": [
+        [
+          {
+            "node": "Créer ligne Notion Support3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate3": {
+      "main": [
+        [
+          {
+            "node": "id to set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Récupérer Client": {
+      "main": [
+        [
+          {
+            "node": "Si le client existe1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Réception formulaire": {
+      "main": [
+        [
+          {
+            "node": "Récupérer Client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Tag",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "LLM Generation réponse2",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "LLM Generation réponse3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag": {
+      "main": [
+        [
+          {
+            "node": "Add Tag to Array2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Tag to Array2": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Si le tag existait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "Aggregate4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate4": {
+      "main": [
+        [
+          {
+            "node": "Tag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Si la commande est renseignée dans le formulaire": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get many database pages2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add Tag to Array3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many database pages2": {
+      "main": [
+        [
+          {
+            "node": "Aggregate5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate5": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Si le tag existait1": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer ligne Notion Support2": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Créer ligne Notion Support2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge3": {
+      "main": [
+        [
+          {
+            "node": "Get many database pages3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Generation réponse2": {
+      "main": [
+        [
+          {
+            "node": "Get client contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many database pages3": {
+      "main": [
+        [
+          {
+            "node": "Aggregate6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate6": {
+      "main": [
+        [
+          {
+            "node": "Transformer en objets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transformer en objets1": {
+      "main": [
+        [
+          {
+            "node": "Recup du template1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recup du template1": {
+      "main": [
+        [
+          {
+            "node": "Si la commande est renseignée dans le formulaire1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Si le client pas de commandes dans la bdd1": {
+      "main": [
+        [
+          {
+            "node": "Si la commande est renseignée dans le formulaire",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Si le client existe1": {
+      "main": [
+        [
+          {
+            "node": "Si le client pas de commandes dans la bdd1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pas d'utilisateur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Tag to Array3": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "LLM Generation réponse3": {
+      "main": [
+        [
+          {
+            "node": "Get client contacts2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "id to set2": {
+      "main": [
+        [
+          {
+            "node": "Créer ligne Notion Support4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get client contacts2": {
+      "main": [
+        [
+          {
+            "node": "Aggregate8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate8": {
+      "main": [
+        [
+          {
+            "node": "id to set2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Si la commande est renseignée dans le formulaire1": {
+      "main": [
+        [
+          {
+            "node": "LLM Generation réponse2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "LLM Generation réponse3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "9022e264-48ca-48e5-b757-b86b23a2c60d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "99812d6061c79233efd49816ec3bca4a886d7e79266639027d205a0629464f65"
+  },
+  "id": "gdMz5bvzvlcysucT",
+  "tags": []
+}
